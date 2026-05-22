@@ -6,6 +6,8 @@ __pycache__/
 *.pyo
 *.pyd
 .ipynb_checkpoints/
+*.egg-info/
 tmp_cibim/
 tmp_cibim_word/
 tmp_informe_vanessa_extract.txt
+reports/assets/test_capture.png
