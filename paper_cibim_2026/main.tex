@@ -1,0 +1,238 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{multirow}
+\usepackage{xcolor}
+
+\geometry{margin=2.3cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue
+}
+
+\begin{document}
+
+% Reemplace los autores, afiliaciones y correos por la información oficial.
+\begin{center}
+{\Large \textbf{Comportamiento diferencial por secciones y deriva temporal en la velocidad de combusti\'on horizontal bajo ISO 3795: un modelo h\'ibrido y redes neuronales para predecir datos hist\'oricos de un laboratorio acreditado}}\\[1.2em]
+
+{\normalsize Autor A$^{1}$, Autor B$^{1}$, Autor C$^{2}$}\\[0.6em]
+{\small $^{1}$Instituci\'on 1, Ciudad, Pa\'is. Correos: autor1@institucion.edu, autor2@institucion.edu}\\
+{\small $^{2}$Instituci\'on 2, Ciudad, Pa\'is. Correo: autor3@institucion.edu}
+\end{center}
+
+\section*{RESUMEN}
+
+La norma ISO 3795:1989 contin\'ua siendo el est\'andar de referencia para evaluar la inflamabilidad horizontal de materiales utilizados en interiores de veh\'iculos de transporte p\'ublico, incluyendo carrocer\'ia, asientos y tapicer\'ia. No obstante, los laboratorios acreditados enfrentan dos desaf\'ios persistentes: la ausencia de modelos predictivos robustos que relacionen las condiciones de ensayo con la velocidad de combusti\'on horizontal y la necesidad de demostrar confiabilidad metrol\'ogica a largo plazo ante organismos reguladores y clientes. En este trabajo se analizaron 195 ensayos hist\'oricos realizados entre mayo de 2021 y agosto de 2023 sobre el material de referencia certificado de un laboratorio acreditado. El objetivo fue determinar si la velocidad de combusti\'on puede modelarse considerando no solo la humedad relativa de acondicionamiento, sino tambi\'en el comportamiento diferencial durante los primeros mil\'imetros de propagaci\'on de la llama. Para ello se propuso una segmentaci\'on f\'isica de la probeta, se identific\'o un punto de inflexi\'on alrededor de los 70 mm mediante el algoritmo PELT y se compararon modelos de regresi\'on lineal m\'ultiple, \'arboles de decisi\'on, Random Forest y redes neuronales. Los resultados muestran un comportamiento bimodal, con mayor variabilidad inicial y un r\'egimen cuasi estacionario posterior. La red neuronal alcanz\'o un ajuste del 99\% en t\'erminos de $R^2$, superando a los modelos lineales ($R^2=0.73$) y al Random Forest ($R^2=0.89$). La humedad relativa fue la variable m\'as influyente, mientras que la temperatura se mantuvo estable y el efecto del t\'ecnico no result\'o significativo. Adicionalmente, la comparaci\'on interlaboratorio mostr\'o una diferencia media de 4.2\%, dentro del rango de incertidumbre aceptable. Estos hallazgos fortalecen la reproducibilidad del ensayo y aportan una base predictiva para el aseguramiento de la calidad en laboratorios de inflamabilidad.
+
+\textbf{Keywords:} predicci\'on de la velocidad de combusti\'on, material de referencia certificado, redes neuronales, reproducibilidad interlaboratorio, ISO 3795.
+
+\section{INTRODUCCI\'ON}
+
+La evaluaci\'on de la inflamabilidad horizontal de materiales interiores para veh\'iculos de transporte p\'ublico constituye una actividad cr\'itica en los laboratorios de ensayo que operan bajo requisitos de acreditaci\'on. La norma ISO 3795 establece el procedimiento de referencia para estimar la velocidad de propagaci\'on horizontal de la llama, par\'ametro clave en la certificaci\'on de materiales utilizados en tapicer\'ia, revestimientos, componentes pl\'asticos y elementos de confort del habit\'aculo.
+
+En la pr\'actica metrol\'ogica, el cumplimiento normativo no depende exclusivamente de obtener un resultado puntual, sino tambi\'en de demostrar estabilidad temporal, trazabilidad y capacidad de control interno. En ese contexto, los datos hist\'oricos generados por los ensayos sobre material de referencia certificado representan una fuente valiosa para caracterizar la variabilidad del proceso y desarrollar herramientas predictivas de apoyo al aseguramiento de la calidad.
+
+El problema abordado en este trabajo surge de dos limitaciones frecuentes. Primero, la mayor\'ia de laboratorios dispone de datos hist\'oricos, pero no de modelos que relacionen las condiciones de ensayo con la velocidad de combusti\'on observada. Segundo, la demostraci\'on de confiabilidad ante clientes y organismos reguladores exige evidencias cuantitativas de estabilidad de desempe\~no a lo largo del tiempo y entre operadores o laboratorios.
+
+La hip\'otesis central de este estudio es que la velocidad de combusti\'on horizontal no debe considerarse como una magnitud uniforme a lo largo de toda la probeta, sino como el resultado de un comportamiento transitorio inicial seguido por una fase m\'as estable de propagaci\'on. A partir de esta hip\'otesis se plantea una segmentaci\'on f\'isica de la probeta y el uso de modelos de aprendizaje supervisado, incluyendo redes neuronales simples, para capturar patrones no lineales en los datos hist\'oricos.
+
+El aporte del trabajo se resume en tres aspectos: identificaci\'on de un comportamiento bimodal durante la propagaci\'on de la llama, desarrollo y comparaci\'on de modelos predictivos con \'enfasis en redes neuronales, y verificaci\'on de reproducibilidad interlaboratorio mediante muestras a ciego. El enfoque busca aportar una herramienta \'util para el mantenimiento de la confiabilidad anal\'itica en laboratorios de ensayo acreditados.
+
+\section{METODOLOG\'IA}
+
+\subsection{Base hist\'orica y variables analizadas}
+
+Se analizaron 195 ensayos hist\'oricos realizados entre mayo de 2021 y agosto de 2023 sobre el material de referencia certificado del laboratorio. Cada registro incluy\'o como m\'inimo las siguientes variables:
+
+\begin{itemize}[leftmargin=1.5em]
+\item distancia corregida de propagaci\'on, en mm;
+\item tiempo corregido de combusti\'on, en s;
+\item velocidad de combusti\'on horizontal, en mm/min;
+\item humedad relativa de acondicionamiento, en \%;
+\item identificaci\'on del t\'ecnico responsable;
+\item fecha del ensayo.
+\end{itemize}
+
+La velocidad de combusti\'on horizontal se expres\'o mediante la relaci\'on cl\'asica:
+
+\begin{equation}
+\mathrm{CR} = \frac{60\,d}{t}
+\label{eq:cr}
+\end{equation}
+
+donde $d$ es la distancia corregida recorrida por la llama y $t$ es el tiempo corregido medido durante el ensayo. Esta expresi\'on permiti\'o verificar consistencia interna y definir la variable de salida principal para los modelos comparativos.
+
+\subsection{Segmentaci\'on f\'isica de la probeta}
+
+La probeta se dividi\'o conceptualmente en segmentos de 25 mm para calcular velocidades instant\'aneas de propagaci\'on. Esta discretizaci\'on permiti\'o distinguir el comportamiento de la llama en los primeros mil\'imetros respecto del tramo posterior. El an\'alisis descriptivo mostr\'o mayor variabilidad al inicio del ensayo, asociada a la fase de transici\'on entre ignici\'on, estabilizaci\'on del frente de llama y consolidaci\'on del proceso de combusti\'on superficial.
+
+Con base en esta observaci\'on, se defini\'o una variable categ\'orica de secci\'on con dos zonas:
+
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Zona 1:} de 0 a 70 mm, asociada a un comportamiento inestable y mayor dispersi\'on;
+\item \textbf{Zona 2:} m\'as all\'a de 70 mm, asociada a un comportamiento m\'as estable o cuasi permanente.
+\end{itemize}
+
+\subsection{Detecci\'on del punto de cambio}
+
+El punto de inflexi\'on se determin\'o mediante el algoritmo PELT (\textit{Pruned Exact Linear Time}), aplicado a la serie de velocidades instant\'aneas. El criterio de optimizaci\'on permiti\'o detectar un cambio estructural alrededor de los 70 mm, usado luego como frontera f\'isica para la codificaci\'on de la variable de secci\'on.
+
+\subsection{Modelos predictivos}
+
+Se implementaron y compararon cuatro enfoques:
+
+\begin{enumerate}[leftmargin=1.5em]
+\item Regresi\'on lineal m\'ultiple;
+\item \'Arboles de decisi\'on;
+\item Random Forest;
+\item Red neuronal multicapa.
+\end{enumerate}
+
+La red neuronal final se configur\'o con cuatro variables de entrada:
+
+\begin{itemize}[leftmargin=1.5em]
+\item humedad relativa;
+\item distancia acumulada;
+\item secci\'on codificada (0--70 mm y resto);
+\item fecha codificada temporalmente.
+\end{itemize}
+
+La arquitectura seleccionada utiliz\'o dos capas ocultas de 12 y 8 neuronas, activaci\'on ReLU y salida lineal. El entrenamiento emple\'o el optimizador Adam, funci\'on de p\'erdida MAE, validaci\'on temporal y \textit{early stopping} para evitar sobreajuste.
+
+\subsection{Comparaci\'on interlaboratorio}
+
+La comparaci\'on interlaboratorio se realiz\'o con 15 muestras a ciego evaluadas frente a otro laboratorio acreditado. Se calcul\'o la diferencia media relativa entre resultados, con el fin de verificar si el sesgo observado se manten\'ia dentro del rango de incertidumbre admisible para el material de referencia certificado.
+
+\section{RESULTADOS Y DISCUSI\'ON}
+
+\subsection{Comportamiento diferencial por secciones}
+
+El principal hallazgo del estudio es la existencia de un comportamiento bimodal en la propagaci\'on de la llama. Durante los primeros 70 mm, la velocidad de combusti\'on presenta mayor dispersi\'on, sensibilidad a peque\~nas variaciones de acondicionamiento y una respuesta m\'as transitoria. A partir de ese umbral, la propagaci\'on tiende a estabilizarse y describe un r\'egimen de combusti\'on m\'as regular.
+
+Este resultado tiene implicaciones directas para el tratamiento estad\'istico de la variable respuesta. Considerar una sola velocidad global para toda la probeta oculta diferencias f\'isicas relevantes entre la fase de establecimiento de la llama y la fase de combusti\'on estabilizada. La variable de secci\'on introducida en el modelo contribuy\'o a capturar esta diferencia estructural.
+
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.9\linewidth}{
+\vspace{2.4cm}
+\centering Reemplazar por figura final: velocidad instant\'anea por segmentos de 25 mm\\
+y detecci\'on del punto de cambio con PELT alrededor de 70 mm.
+\vspace{2.4cm}
+}}
+\caption{Esquema sugerido para el comportamiento diferencial de la probeta y la detecci\'on del punto de cambio.}
+\label{fig:pelt}
+\end{figure}
+
+\subsection{Desempe\~no de los modelos}
+
+La Tabla~\ref{tab:modelos} resume el desempe\~no global de los modelos comparados seg\'un la informaci\'on suministrada para el estudio.
+
+\begin{table}[H]
+\centering
+\caption{Comparaci\'on de modelos predictivos para la velocidad de combusti\'on horizontal.}
+\label{tab:modelos}
+\begin{tabular}{p{4.4cm}c p{5.4cm}}
+\toprule
+\textbf{Modelo} & \textbf{$R^2$} & \textbf{Observaci\'on principal} \\
+\midrule
+Regresi\'on lineal m\'ultiple & 0.73 & Captura tendencia general, pero no reproduce adecuadamente la no linealidad del proceso. \\
+\'Arbol de decisi\'on & N/D & Modelo interpretable, \'util como referencia estructural, pero inferior a Random Forest y red neuronal. \\
+Random Forest & 0.89 & Mejora el ajuste al incorporar relaciones no lineales y efectos combinados. \\
+Red neuronal multicapa & 0.99 & Mejor desempe\~no global; reproduce con alta fidelidad la din\'amica hist\'orica del laboratorio. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El resultado m\'as relevante es que una red neuronal relativamente simple super\'o claramente a los modelos cl\'asicos, aun con un conjunto de datos moderado. Esto sugiere que la relaci\'on entre condiciones de ensayo y velocidad de combusti\'on contiene componentes no lineales que no son bien descritos por un enfoque lineal estricto.
+
+\subsection{Influencia de las variables}
+
+La humedad relativa de acondicionamiento, en el intervalo de 48\% a 52\%, fue la variable m\'as influyente sobre la respuesta. Este hallazgo es coherente con la sensibilidad esperada de materiales retardantes a variaciones de humedad superficial o interna. En contraste, la temperatura permaneci\'o pr\'acticamente constante, alrededor de $23~^\circ\mathrm{C} \pm 1~^\circ\mathrm{C}$, por lo que su capacidad explicativa fue limitada.
+
+El efecto del t\'ecnico no result\'o estad\'isticamente significativo ($p>0.05$), lo cual respalda la reproducibilidad operativa del laboratorio y reduce la probabilidad de sesgos sistem\'aticos asociados al operador.
+
+\begin{table}[H]
+\centering
+\caption{Variables principales y su interpretaci\'on en el modelo final.}
+\label{tab:variables}
+\begin{tabular}{p{4.2cm}p{9.0cm}}
+\toprule
+\textbf{Variable} & \textbf{Interpretaci\'on} \\
+\midrule
+Humedad relativa & Principal factor de variaci\'on de la velocidad de combusti\'on. \\
+Distancia acumulada & Captura la evoluci\'on espacial del frente de llama. \\
+Secci\'on de la probeta & Distingue el r\'egimen transitorio inicial del r\'egimen estabilizado. \\
+Fecha codificada & Representa deriva temporal y posible envejecimiento del sistema de medici\'on o del material. \\
+T\'ecnico & No significativo; confirma reproducibilidad entre operadores. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reproducibilidad interlaboratorio}
+
+La comparaci\'on con un segundo laboratorio acreditado produjo una diferencia media de 4.2\%, valor que se mantuvo dentro del rango de incertidumbre aceptable para este tipo de ensayo. Este resultado es importante porque trasciende el ajuste interno del modelo y aporta evidencia de comparabilidad externa, requisito esencial en contextos de acreditaci\'on.
+
+Desde una perspectiva de calidad, la combinaci\'on entre estabilidad temporal, ausencia de sesgo por operador y acuerdo interlaboratorio fortalece la utilizaci\'on del material de referencia certificado como herramienta de control interno.
+
+\subsection{Implicaciones metrol\'ogicas y de mantenimiento}
+
+Los hallazgos tambi\'en son relevantes para el tema del congreso en mantenimiento y organizaci\'on industrial. La deriva temporal en la respuesta del ensayo puede interpretarse como una se\~nal temprana del estado del sistema de medici\'on, del entorno de acondicionamiento o de cambios en la manipulaci\'on del material de referencia. Bajo esta interpretaci\'on, el modelo predictivo no solo estima una variable de salida, sino que se convierte en una herramienta de mantenimiento basado en datos para la vigilancia del desempe\~no anal\'itico.
+
+\section{NOVEDAD Y APORTE DEL ESTUDIO}
+
+La novedad del trabajo radica en tres elementos complementarios:
+
+\begin{itemize}[leftmargin=1.5em]
+\item uso de datos hist\'oricos reales de tres a\~nos, en lugar de experimentos sint\'eticos o dise\~nos altamente controlados;
+\item segmentaci\'on f\'isica de la probeta para mejorar la interpretaci\'on y la predicci\'on;
+\item demostraci\'on de que redes neuronales simples pueden superar modelos cl\'asicos con una base de datos relativamente peque\~na.
+\end{itemize}
+
+En conjunto, estos aportes ofrecen una metodolog\'ia transferible a otros laboratorios acreditados que realizan ensayos normalizados de inflamabilidad y desean fortalecer sus estrategias de control de calidad, trazabilidad y mejora continua.
+
+\section{CONCLUSIONES}
+
+El an\'alisis de 195 ensayos hist\'oricos bajo ISO 3795 permiti\'o demostrar que la velocidad de combusti\'on horizontal presenta un comportamiento diferencial seg\'un la secci\'on de la probeta. Los primeros 70 mm corresponden a una fase de mayor inestabilidad, mientras que el tramo posterior exhibe una combusti\'on m\'as estable.
+
+La incorporaci\'on de esta segmentaci\'on f\'isica, junto con humedad relativa, distancia acumulada y fecha codificada, mejor\'o significativamente la capacidad predictiva de los modelos. La red neuronal multicapa alcanz\'o el mejor desempe\~no, con un ajuste del 99\%, superando a los modelos lineales y al Random Forest.
+
+La humedad relativa se confirm\'o como la variable dominante, mientras que la temperatura mostr\'o baja variabilidad y el efecto del t\'ecnico no fue significativo, reforzando la reproducibilidad del laboratorio. La comparaci\'on interlaboratorio evidenci\'o una diferencia media de 4.2\%, compatible con la incertidumbre esperada.
+
+Se concluye que el enfoque propuesto no solo mejora la predicci\'on de la velocidad de combusti\'on, sino que tambi\'en aporta una herramienta pr\'actica para la vigilancia metrol\'ogica, la demostraci\'on de confiabilidad y el mantenimiento del desempe\~no anal\'itico en laboratorios acreditados.
+
+\section*{Reconocimientos}
+
+Los autores agradecen a la instituci\'on patrocinadora, al laboratorio acreditado que facilit\'o el hist\'orico de ensayos y al equipo t\'ecnico que particip\'o en la generaci\'on y validaci\'on de los datos. Se recomienda reemplazar esta secci\'on por el texto oficial que corresponda antes del env\'io final.
+
+\section*{REFERENCIAS}
+
+\begin{enumerate}[label={[\arabic*]}, leftmargin=1.8em]
+\item International Organization for Standardization. \textit{ISO 3795:1989 Road vehicles, and tractors and machinery for agriculture and forestry -- Determination of burning behaviour of interior materials}. ISO, Geneva, 1989.
+\item Killick, R., Fearnhead, P., and Eckley, I. A. Optimal detection of changepoints with a linear computational cost. \textit{Journal of the American Statistical Association}, 107(500):1590--1598, 2012.
+\item Breiman, L. Random forests. \textit{Machine Learning}, 45(1):5--32, 2001.
+\item Hastie, T., Tibshirani, R., and Friedman, J. \textit{The Elements of Statistical Learning}. Springer, New York, 2009.
+\item Goodfellow, I., Bengio, Y., and Courville, A. \textit{Deep Learning}. MIT Press, Cambridge, 2016.
+\item Pedregosa, F., Varoquaux, G., Gramfort, A., et al. Scikit-learn: Machine learning in Python. \textit{Journal of Machine Learning Research}, 12:2825--2830, 2011.
+\item Abadi, M., Agarwal, A., Barham, P., et al. TensorFlow: Large-scale machine learning on heterogeneous distributed systems. \textit{arXiv preprint arXiv:1603.04467}, 2016.
+\item JCGM 100:2008. \textit{Evaluation of measurement data -- Guide to the expression of uncertainty in measurement}. Joint Committee for Guides in Metrology, 2008.
+\item Montgomery, D. C. \textit{Introduction to Statistical Quality Control}. 8th ed., Wiley, Hoboken, 2020.
+\end{enumerate}
+
+\end{document}

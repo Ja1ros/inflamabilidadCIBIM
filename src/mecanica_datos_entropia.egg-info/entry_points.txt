@@ -1,0 +1,2 @@
+[console_scripts]
+mde-pipeline = mecanica_datos_entropia.cli:main

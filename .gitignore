@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.streamlit/
+*.pyc
+*.pyo
+*.pyd
+.ipynb_checkpoints/
+tmp_cibim/
+tmp_cibim_word/
+tmp_informe_vanessa_extract.txt
